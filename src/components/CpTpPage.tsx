@@ -1,8 +1,10 @@
+
 import React from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Target } from 'lucide-react';
 import { CAPAIAN_PEMBELAJARAN, TUJUAN_PEMBELAJARAN } from '../data/curriculumData';
 import { SectionId } from '../types/learning';
 import { TpIllustration } from './KidIllustrations';
+import heroImage from '../assets/images/sd_hero_bunyi_cahaya_1797425215667.jpg';
 
 interface CpTpPageProps {
   completedTPs: string[];
@@ -119,9 +121,8 @@ export const CpTpPage: React.FC<CpTpPageProps> = ({
 
         <div className="lg:col-span-5 rounded-2xl overflow-hidden border-2 border-amber-300 bg-amber-50 min-h-[240px]">
           <img
-            src="/src/assets/images/sd_hero_bunyi_cahaya_1797425215667.jpg"
+            src={heroImage}
             alt="Ilustrasi dua siswa SD kelas 5 bermain gitar bergetar dan menyinari prisma pelangi"
-            referrerPolicy="no-referrer"
             className="w-full h-full object-cover lg:h-full"
           />
         </div>
@@ -162,6 +163,7 @@ export const CpTpPage: React.FC<CpTpPageProps> = ({
                       <h3 className="font-display text-lg font-bold text-slate-900">
                         {tp.shortTitle}
                       </h3>
+
                       {isDone ? (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
                           <CheckCircle2 className="w-4 h-4" />
