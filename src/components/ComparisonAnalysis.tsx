@@ -1,8 +1,10 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, CloudLightning, Volume2, Zap } from 'lucide-react';
 import { COMPARISON_ROWS } from '../data/curriculumData';
 import { soundEngine } from '../utils/soundEngine';
 import { CaseDetectiveIllustration } from './KidIllustrations';
+import petirImage from '../assets/images/sd_petir_pelangi_1797425217213.jpg';
 
 interface ComparisonAnalysisProps {
   isTP3Completed: boolean;
@@ -69,12 +71,16 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+      }
     };
   }, []);
 
   const handleTriggerLightning = () => {
-    if (timerRef.current) window.clearInterval(timerRef.current);
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+    }
 
     const targetTime = distanceKm / 0.34;
     const startMs = performance.now();
@@ -87,16 +93,23 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
     window.setTimeout(() => setFlashGlow(false), 380);
 
     let arrivedFlag = false;
+
     timerRef.current = window.setInterval(() => {
       const nowSec = (performance.now() - startMs) / 1000;
+
       if (nowSec >= targetTime) {
         setElapsedSec(Number(targetTime.toFixed(2)));
+
         if (!arrivedFlag) {
           arrivedFlag = true;
           setThunderArrived(true);
           soundEngine.playThunderRumble();
         }
-        if (timerRef.current) window.clearInterval(timerRef.current);
+
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
       } else {
         setElapsedSec(Number(nowSec.toFixed(2)));
       }
@@ -108,6 +121,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
     setCaseAnswers(updated);
 
     const target = ANALYSIS_CASES.find((c) => c.id === caseId);
+
     const allCorrect = ANALYSIS_CASES.every(
       (c) => updated[c.id] === c.correctIdx
     );
@@ -136,9 +150,11 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
           <p className="text-xs font-semibold text-indigo-700 mb-1">
             Tujuan Pembelajaran 3 · Menganalisis Perbedaan Sifat Bunyi &amp; Cahaya
           </p>
+
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             Mengapa Kilat Terlihat Lebih Dulu daripada Guntur?
           </h2>
+
           <p className="text-sm sm:text-base text-slate-600 mt-1 max-w-3xl">
             Bandingkan kecepatan rambat, kebutuhan medium, dan interaksi terhadap benda antara gelombang bunyi dan cahaya.
           </p>
@@ -152,24 +168,27 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
         )}
       </div>
 
-      {/* Lightning & Thunder Interactive Simulator with Colorful Illustration */}
+      {/* Simulasi Kilat dan Guntur */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-8">
         <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border-2 border-indigo-200 bg-sky-900 min-h-[280px]">
           {!imgError ? (
             <img
-              src="/src/assets/images/sd_petir_pelangi_1797425217213.jpg"
-              alt="Ilustrasi ceria pelangi warna-warni di atas bukit hijau bersama awan hujan dan kilat petir"
-              referrerPolicy="no-referrer"
+              src={petirImage}
+              alt="Ilustrasi pelangi, bukit hijau, awan hujan, dan kilat petir"
               onError={() => setImgError(true)}
               className="w-full h-full object-cover lg:h-full transition-all duration-150"
               style={{
-                filter: flashGlow ? 'brightness(1.45) contrast(1.1)' : 'brightness(1)',
+                filter: flashGlow
+                  ? 'brightness(1.45) contrast(1.1)'
+                  : 'brightness(1)',
               }}
             />
           ) : (
             <div className="w-full h-full min-h-[280px] bg-indigo-950 flex flex-col items-center justify-center text-white p-6">
               <CloudLightning className="w-12 h-12 text-amber-400 mb-2" />
-              <p className="font-display font-semibold">Simulasi Kilat &amp; Guntur</p>
+              <p className="font-display font-semibold">
+                Simulasi Kilat &amp; Guntur
+              </p>
             </div>
           )}
 
@@ -179,6 +198,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                 <Zap className="w-3.5 h-3.5" />
                 <span>Cahaya Kilat: Langsung terlihat (0,00 detik)</span>
               </span>
+
               <span className="font-mono tabular-nums text-slate-200">
                 Jarak: {distanceKm.toFixed(1)} km
               </span>
@@ -202,6 +222,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                     : 'Gelombang bunyi guntur sedang merambat di udara...'}
                 </span>
               </span>
+
               <span className="font-mono tabular-nums text-white font-semibold">
                 {elapsedSec.toFixed(2)} dtk
               </span>
@@ -214,8 +235,14 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
             <h3 className="font-display text-lg font-bold text-slate-900">
               Simulasi Selisih Waktu Kilat dan Guntur
             </h3>
+
             <p className="text-sm text-slate-700 mt-1 leading-relaxed">
-              Cahaya kilat melaju super cepat (<strong className="text-amber-700">300.000 km/detik</strong>) sehingga langsung sampai di mata kita. Sementara bunyi guntur melaju lebih pelan (<strong className="text-sky-700">340 meter/detik</strong>) melalui udara.
+              Cahaya kilat melaju super cepat (
+              <strong className="text-amber-700">300.000 km/detik</strong>)
+              sehingga langsung sampai di mata kita. Sementara bunyi guntur
+              melaju lebih pelan (
+              <strong className="text-sky-700">340 meter/detik</strong>)
+              melalui udara.
             </p>
 
             <div className="mt-5">
@@ -226,10 +253,13 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                 >
                   Jarak Awan Petir dari Rumah
                 </label>
+
                 <span className="font-mono text-xs font-bold text-indigo-700 tabular-nums">
-                  {distanceKm.toFixed(1)} km ({Math.round(distanceKm * 1000)} m)
+                  {distanceKm.toFixed(1)} km (
+                  {Math.round(distanceKm * 1000)} m)
                 </span>
               </div>
+
               <input
                 id="storm-distance"
                 type="range"
@@ -242,9 +272,15 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                   setLightningActive(false);
                   setThunderArrived(false);
                   setElapsedSec(0);
+
+                  if (timerRef.current !== null) {
+                    window.clearInterval(timerRef.current);
+                    timerRef.current = null;
+                  }
                 }}
                 className="w-full accent-indigo-600 cursor-pointer"
               />
+
               <div className="flex justify-between text-xs text-slate-600 mt-1">
                 <span>0,5 km (1,5 dtk)</span>
                 <span>1,7 km (5,0 dtk)</span>
@@ -254,13 +290,18 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
 
             <div className="mt-5 grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-xl bg-amber-100/90 border-2 border-amber-300">
-                <p className="text-xs text-amber-900 font-bold">Waktu Tiba Cahaya</p>
+                <p className="text-xs text-amber-900 font-bold">
+                  Waktu Tiba Cahaya
+                </p>
                 <p className="font-mono text-base font-bold text-amber-950 tabular-nums mt-0.5">
                   0,00001 dtk
                 </p>
               </div>
+
               <div className="p-3.5 rounded-xl bg-sky-100/90 border-2 border-sky-300">
-                <p className="text-xs text-sky-900 font-bold">Waktu Tiba Guntur</p>
+                <p className="text-xs text-sky-900 font-bold">
+                  Waktu Tiba Guntur
+                </p>
                 <p className="font-mono text-base font-bold text-sky-950 tabular-nums mt-0.5">
                   {expectedThunderSec.toFixed(2)} dtk
                 </p>
@@ -279,14 +320,16 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
         </div>
       </div>
 
-      {/* Colorful Comparison Matrix Table */}
+      {/* Tabel Perbandingan */}
       <div className="bg-white border-2 border-sky-200 rounded-2xl overflow-hidden mb-8">
         <div className="px-6 py-4 bg-gradient-to-r from-sky-100 via-white to-amber-100 border-b-2 border-sky-200">
           <h3 className="font-display text-lg font-bold text-slate-900">
             Tabel Perbandingan Sifat Bunyi dan Cahaya
           </h3>
+
           <p className="text-sm text-slate-700">
-            Amati perbedaan sifat gelombang bunyi (biru) dan cahaya (kuning) dari percobaanmu.
+            Amati perbedaan sifat gelombang bunyi (biru) dan cahaya (kuning)
+            dari percobaanmu.
           </p>
         </div>
 
@@ -294,24 +337,36 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b-2 border-slate-200 text-xs font-bold">
-                <th className="py-3.5 px-5 bg-indigo-50 text-indigo-950">Aspek Pengamatan</th>
-                <th className="py-3.5 px-5 bg-sky-100 text-sky-950">Gelombang Bunyi</th>
-                <th className="py-3.5 px-5 bg-amber-100 text-amber-950">Gelombang Cahaya</th>
-                <th className="py-3.5 px-5 bg-emerald-100 text-emerald-950">Bukti Sehari-hari</th>
+                <th className="py-3.5 px-5 bg-indigo-50 text-indigo-950">
+                  Aspek Pengamatan
+                </th>
+                <th className="py-3.5 px-5 bg-sky-100 text-sky-950">
+                  Gelombang Bunyi
+                </th>
+                <th className="py-3.5 px-5 bg-amber-100 text-amber-950">
+                  Gelombang Cahaya
+                </th>
+                <th className="py-3.5 px-5 bg-emerald-100 text-emerald-950">
+                  Bukti Sehari-hari
+                </th>
               </tr>
             </thead>
+
             <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
               {COMPARISON_ROWS.map((row) => (
                 <tr key={row.id} className="hover:bg-slate-50/70 align-top">
                   <td className="py-4 px-5 font-bold text-indigo-950 bg-indigo-50/30 whitespace-nowrap">
                     {row.aspect}
                   </td>
+
                   <td className="py-4 px-5 leading-relaxed bg-sky-50/40">
                     {row.soundBehavior}
                   </td>
+
                   <td className="py-4 px-5 leading-relaxed bg-amber-50/40">
                     {row.lightBehavior}
                   </td>
+
                   <td className="py-4 px-5 text-slate-700 leading-relaxed bg-emerald-50/30">
                     {row.dailyExample}
                   </td>
@@ -322,12 +377,13 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
         </div>
       </div>
 
-      {/* Analytical Case Challenge with Kid Detective Illustrations */}
+      {/* Tantangan Detektif */}
       <div className="bg-gradient-to-br from-indigo-50 via-white to-amber-50 border-2 border-indigo-300 rounded-2xl p-6">
         <div className="pb-4 border-b border-indigo-200 mb-5">
           <h3 className="font-display text-lg font-bold text-slate-900">
             Tantangan Detektif Kasus Nyata (Selesaikan 3 Kasus untuk TP 3)
           </h3>
+
           <p className="text-sm text-slate-700">
             Amati gambar kasus dan pilih alasan ilmiah yang paling tepat!
           </p>
@@ -349,6 +405,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                     index={idx}
                     className="w-16 h-16 shrink-0 rounded-2xl shadow-sm"
                   />
+
                   <p className="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
                     {idx + 1}. {item.prompt}
                   </p>
@@ -357,6 +414,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                 <div className="grid grid-cols-1 gap-2">
                   {item.options.map((opt, optIdx) => {
                     const selected = chosen === optIdx;
+
                     return (
                       <button
                         key={optIdx}
@@ -375,6 +433,7 @@ export const ComparisonAnalysis: React.FC<ComparisonAnalysisProps> = ({
                     );
                   })}
                 </div>
+
                 {hasChosen && (
                   <p
                     className={`text-xs sm:text-sm font-bold ${
