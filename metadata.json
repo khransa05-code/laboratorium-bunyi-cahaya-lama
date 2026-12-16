@@ -1,0 +1,8 @@
+{
+  "name": "Remix Lab Bunyi \u0026 Cahaya Fase C",
+  "description": "Media pembelajaran interaktif IPAS Kelas 5 Fase C tentang fenomena gelombang bunyi dan cahaya dalam kehidupan sehari-hari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
